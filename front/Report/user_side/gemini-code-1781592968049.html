@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CollabSphere & Mentorship Hub</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <!-- Lucide Icons for Clean, Modern UI -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* Smooth transitions for interactive elements */
+        .page-transition {
+            transition: opacity 0.25s ease-in-out, transform 0.25s ease-in-out;
+        }
+        .card-hover {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -4px rgba(0, 0, 0, 0.05);
+        }
+        /* Hide scrollbars but keep functionality */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+
+    <!-- HEADER / NAVIGATION BAR -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-50 px-6 py-4 flex items-center justify-between shadow-xs">
+        <div class="flex items-center space-x-8">
+            <div class="flex items-center space-x-2 cursor-pointer" onclick="navigate('collab')">
+                <div class="bg-blue-600 text-white p-2 rounded-xl shadow-md shadow-blue-200">
+                    <i data-lucide="layers" class="w-6 h-6"></i>
+                </div>
+                <span class="text-xl font-bold tracking-tight text-slate-900">Hub<span class="text-blue-600">Sphere</span></span>
+            </div>
+            <nav class="hidden md:flex space-x-1">
+                <button id="nav-collab" onclick="navigate('collab')" class="px-4 py-2 rounded-lg text-sm font-medium transition-colors text-blue-600 bg-blue-50">
+                    Collaboration Stream
+                </button>
+                <button id="nav-mentor" onclick="navigate('mentor')" class="px-4 py-2 rounded-lg text-sm font-medium transition-colors text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+                    Mentorship Board
+                </button>
+            </nav>
+        </div>
+
+        <!-- Live Global Search Bar & Profile -->
+        <div class="flex items-center space-x-4 flex-1 max-w-md mx-8">
+            <div class="relative w-full">
+                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                <input type="text" id="global-search" oninput="handleSearch(this.value)" placeholder="Search projects, skills, or mentors..." class="w-full pl-10 pr-4 py-2 border border-slate-200 rounded-xl text-sm focus:outline-hidden focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all bg-slate-50/50">
+            </div>
+        </div>
+
+        <div class="flex items-center space-x-4">
+            <button class="relative p-2 text-slate-400 hover:text-slate-600 transition-colors rounded-full hover:bg-slate-100">
+                <i data-lucide="bell" class="w-5 h-5"></i>
+                <span class="absolute top-1.5 right-1.5 w-2 h-2 bg-rose-500 rounded-full"></span>
+            </button>
+            <div class="flex items-center space-x-3 border-l border-slate-200 pl-4">
+                <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=100&q=80" alt="User Profile" class="w-9 h-9 rounded-full object-cover ring-2 ring-slate-100">
+                <div class="hidden lg:block text-left">
+                    <p class="text-sm font-semibold text-slate-900 leading-none">Alex Morgan</p>
+                    <p class="text-xs text-slate-400 mt-0.5">Product Designer</p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN INTERFACE CONTAINER -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 md:px-8 py-8">
+        
+        <!-- ============================================ -->
+        <!-- VIEW 1: COLLABORATION STREAM                 -->
+        <!-- ============================================ -->
+        <section id="view-collab" class="page-transition space-y-6 block">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <div>
+                    <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Collaboration Stream</h1>
+                    <p class="text-slate-500 text-sm">Discover ongoing cross-functional initiatives or pitch a brand new project.</p>
+                </div>
+                <button onclick="openModal('collab')" class="inline-flex items-center justify-center space-x-2 bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white px-4 py-2.5 rounded-xl font-medium text-sm transition-all shadow-md shadow-blue-200 cursor-pointer">
+                    <i data-lucide="plus" class="w-4 h-4"></i>
+                    <span>Pitch Project</span>
+                </button>
+            </div>
+
+            <!-- Filter Chips Line -->
+            <div class="flex items-center space-x-2 overflow-x-auto no-scrollbar pb-1">
+                <button onclick="filterCards('collab', 'all')" class="collab-chip px-4 py-1.5 rounded-full text-xs font-semibold tracking-wide uppercase transition-all border border-blue-600 bg-blue-600 text-white cursor-pointer">All Layouts</button>
+                <button onclick="filterCards('collab', 'Design')" class="collab-chip px-4 py-1.5 rounded-full text-xs font-semibold tracking-wide uppercase transition-all border border-slate-200 bg-white text-slate-600 hover:border-slate-300 cursor-pointer">Design</button>
+                <button onclick="filterCards('collab', 'Development')" class="collab-chip px-4 py-1.5 rounded-full text-xs font-semibold tracking-wide uppercase transition-all border border-slate-200 bg-white text-slate-600 hover:border-slate-300 cursor-pointer">Development</button>
+                <button onclick="filterCards('collab', 'Marketing')" class="collab-chip px-4 py-1.5 rounded-full text-xs font-semibold tracking-wide uppercase transition-all border border-slate-200 bg-white text-slate-600 hover:border-slate-300 cursor-pointer">Marketing</button>
+            </div>
+
+            <!-- Dynamic Stream Grid Platform -->
+            <div id="collab-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Javascript will inject data blocks dynamically here -->
+            </div>
+        </section>
+
+
+        <!-- ============================================ -->
+        <!-- VIEW 2: MENTORSHIP BOARD                      -->
+        <!-- ============================================ -->
+        <section id="view-mentor" class="page-transition space-y-6 hidden">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <div>
+                    <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Mentorship Board</h1>
+                    <p class="text-slate-500 text-sm">Connect with industry veterans or offer guidance to growing professionals.</p>
+                </div>
+                <button onclick="openModal('mentor')" class="inline-flex items-center justify-center space-x-2 bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white px-4 py-2.5 rounded-xl font-medium text-sm transition-all shadow-md shadow-emerald-200 cursor-pointer">
+                    <i data-lucide="plus" class="w-4 h-4"></i>
+                    <span>Offer Mentorship</span>
+                </button>
+            </div>
+
+            <!-- Filter Chips Line -->
+            <div class="flex items-center space-x-2 overflow-x-auto no-scrollbar pb-1">
+                <button onclick="filterCards('mentor', 'all')" class="mentor-chip px-4 py-1.5 rounded-full text-xs font-semibold tracking-wide uppercase transition-all border border-emerald-600 bg-emerald-600 text-white cursor-pointer">All Fields</button>
+                <button onclick="filterCards('mentor', 'Engineering')" class="mentor-chip px-4 py-1.5 rounded-full text-xs font-semibold tracking-wide uppercase transition-all border border-slate-200 bg-white text-slate-600 hover:border-slate-300 cursor-pointer">Engineering</button>
+                <button onclick="filterCards('mentor', 'Product')" class="mentor-chip px-4 py-1.5 rounded-full text-xs font-semibold tracking-wide uppercase transition-all border border-slate-200 bg-white text-slate-600 hover:border-slate-300 cursor-pointer">Product</button>
+                <button onclick="filterCards('mentor', 'Data Science')" class="mentor-chip px-4 py-1.5 rounded-full text-xs font-semibold tracking-wide uppercase transition-all border border-slate-200 bg-white text-slate-600 hover:border-slate-300 cursor-pointer">Data Science</button>
+            </div>
+
+            <!-- Dynamic Mentorship Grid Platform -->
+            <div id="mentor-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Javascript will inject data blocks dynamically here -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER STATUS -->
+    <footer class="bg-white border-t border-slate-200 py-4 px-6 text-center text-xs text-slate-400">
+        &copy; 2026 HubSphere Platform Ecosystem. Fully interactive CSS/JS functional single-page layout.
+    </footer>
+
+
+    <!-- ============================================ -->
+    <!-- MODAL INJECTION INTERFACE (SHARED FORM)      -->
+    <!-- ============================================ -->
+    <div id="creation-modal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center z-50 hidden opacity-0 transition-opacity duration-200">
+        <div class="bg-white w-full max-w-lg mx-4 rounded-2xl shadow-xl border border-slate-100 flex flex-col max-h-[90vh]">
+            
+            <!-- Modal Header -->
+            <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+                <h3 id="modal-title" class="text-lg font-bold text-slate-900">Create New Post</h3>
+                <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg hover:bg-slate-50 transition-colors cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Modal Content Form -->
+            <form id="modal-form" onsubmit="handleFormSubmit(event)" class="p-6 space-y-4 overflow-y-auto flex-1">
+                <input type="hidden" id="form-context">
+                
+                <div>
+                    <label id="label-title" class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Project Name</label>
+                    <input type="text" id="input-title" required class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm focus:outline-hidden focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 bg-slate-50/50">
+                </div>
+
+                <div>
+                    <label id="label-category" class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Primary Domain / Category</label>
+                    <select id="input-category" required class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm focus:outline-hidden focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 bg-slate-50/50">
+                        <!-- Dynamic Options set by JS context -->
+                    </select>
+                </div>
+
+                <div>
+                    <label id="label-desc" class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Short Overview Description</label>
+                    <textarea id="input-desc" rows="3" required class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm focus:outline-hidden focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 bg-slate-50/50 resize-none"></textarea>
+                </div>
+
+                <div>
+                    <label id="label-meta" class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Skills Needed (Comma separated)</label>
+                    <input type="text" id="input-meta" placeholder="e.g., React, UI Design, Strategy" required class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm focus:outline-hidden focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 bg-slate-50/50">
+                </div>
+
+                <!-- Shared Interaction Buttons inside Footer -->
+                <div class="pt-4 border-t border-slate-100 flex items-center justify-end space-x-3">
+                    <button type="button" onclick="closeModal()" class="px-4 py-2 border border-slate-200 text-slate-600 rounded-xl text-sm font-medium hover:bg-slate-50 transition-colors cursor-pointer">Cancel</button>
+                    <button type="submit" id="modal-submit-btn" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-sm font-medium transition-colors cursor-pointer shadow-sm">Publish Post</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+
+    <!-- ============================================ -->
+    <!-- GLOBAL APPLICATION LOGIC & MOCK DATABASES    -->
+    <!-- ============================================ -->
+    <script>
+        // Data Architecture Mock Database
+        let database = {
+            collab: [
+                {
+                    id: 'c1',
+                    title: 'Eco-Tracking Dashboard Layer',
+                    category: 'Design',
+                    description: 'Building an internal carbon emission analytics suite. Looking for visual interface designers to build structural layout wireframes.',
+                    meta: ['Figma', 'UI/UX Design', 'Data Viz'],
+                    likes: 14,
+                    liked: false,
+                    author: { name: 'Sarah Jenkins', role: 'Sustainability Lead', avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=100&q=80' }
+                },
+                {
+                    id: 'c2',
+                    title: 'Automated CI/CD Deployment Tooling',
+                    category: 'Development',
+                    description: 'Optimizing continuous deployment runners across container architectures. Need structural engineers focused on Kubernetes scaling patterns.',
+                    meta: ['GoLang', 'Docker', 'AWS Infrastructure'],
+                    likes: 29,
+                    liked: true,
+                    author: { name: 'David Chen', role: 'DevOps Architect', avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=100&q=80' }
+                },
+                {
+                    id: 'c3',
+                    title: 'Q3 Global Product Launch Pipeline',
+                    category: 'Marketing',
+                    description: 'Structuring growth metrics, positioning matrix arrays, and communication asset kits for our forthcoming collaborative service ecosystem.',
+                    meta: ['Growth Hacking', 'Copywriting', 'SEO'],
+                    likes: 8,
+                    liked: false,
+                    author: { name: 'Elena Rostova', role: 'VP Growth', avatar: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=100&q=80' }
+                }
+            ],
+            mentor: [
+                {
+                    id: 'm1',
+                    title: 'Systems Scalability Operations Architecture',
+                    category: 'Engineering',
+                    description: 'Offering technical architectural deep-dives for backend developers scaling to millions of active socket operations.',
+                    meta: ['Distributed Systems', 'Redis', 'Kafka'],
+                    likes: 42,
+                    liked: false,
+                    author: { name: 'Marcus Vance', role: 'Principal Engineer', avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=100&q=80' }
+                },
+                {
+                    id: 'm2',
+                    title: 'Strategic Frameworks & Product Lifecycle Guidance',
+                    category: 'Product',
+                    description: 'Providing dedicated mentorship loops regarding design discovery frameworks, prioritizing feature backlogs, and agile project strategy.',
+                    meta: ['Product Roadmap', 'Agile', 'Scrum Management'],
+                    likes: 51,
+                    liked: true,
+                    author: { name: 'Rachel Chu', role: 'Head of Mobile Suite', avatar: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=100&q=80' }
+                }
+            ]
+        };
+
+        // UI State Variables
+        let activeView = 'collab';
+        let searchFilter = '';
+        let currentCategoryFilter = { collab: 'all', mentor: 'all' };
+
+        // DOM Initializer Entrypoint
+        window.addEventListener('DOMContentLoaded', () => {
+            renderAllGrids();
+            lucide.createIcons();
+        });
+
+        // Application Navigation Framework
+        function navigate(targetView) {
+            activeView = targetView;
+            
+            const viewCollab = document.getElementById('view-collab');
+            const viewMentor = document.getElementById('view-mentor');
+            const navCollab = document.getElementById('nav-collab');
+            const navMentor = document.getElementById('nav-mentor');
+
+            if (targetView === 'collab') {
+                viewCollab.classList.remove('hidden');
+                viewMentor.classList.add('hidden');
+                
+                navCollab.className = "px-4 py-2 rounded-lg text-sm font-medium transition-colors text-blue-600 bg-blue-50";
+                navMentor.className = "px-4 py-2 rounded-lg text-sm font-medium transition-colors text-slate-600 hover:text-slate-900 hover:bg-slate-100";
+            } else {
+                viewCollab.classList.add('hidden');
+                viewMentor.classList.remove('hidden');
+
+                navMentor.className = "px-4 py-2 rounded-lg text-sm font-medium transition-colors text-emerald-600 bg-emerald-50";
+                navCollab.className = "px-4 py-2 rounded-lg text-sm font-medium transition-colors text-slate-600 hover:text-slate-900 hover:bg-slate-100";
+            }
+            
+            // Sync search and global UI icons refreshing dynamically
+            handleSearch(document.getElementById('global-search').value);
+        }
+
+        // Live Dynamic Filtering Algorithm
+        function handleSearch(queryValue) {
+            searchFilter = queryValue.toLowerCase().trim();
+            renderAllGrids();
+        }
+
+        function filterCards(context, category) {
+            currentCategoryFilter[context] = category;
+            
+            // Manage Selected Active Visual State UI for Chips
+            const chipClass = context === 'collab' ? 'collab-chip' : 'mentor-chip';
+            const activeColorClass = context === 'collab' ? 'border-blue-600 bg-blue-600 text-white' : 'border-emerald-600 bg-emerald-600 text-white';
+            const inactiveColorClass = 'border-slate-200 bg-white text-slate-600 hover:border-slate-300';
+            
+            const chips = document.getElementsByClassName(chipClass);
+            let idx = 0;
+            
+            // Loop array elements map selection state
+            const targetCategories = context === 'collab' ? ['all', 'Design', 'Development', 'Marketing'] : ['all', 'Engineering', 'Product', 'Data Science'];
+            const targetIdx = targetCategories.indexOf(category);
+
+            for (let chip of chips) {
+                if (targetCategories[idx] === category) {
+                    chip.className = `${chipClass} px-4 py-1.5 rounded-full text-xs font-semibold tracking-wide uppercase transition-all border text-white cursor-pointer ${activeColorClass}`;
+                } else {
+                    chip.className = `${chipClass} px-4 py-1.5 rounded-full text-xs font-semibold tracking-wide uppercase transition-all border text-slate-600 cursor-pointer ${inactiveColorClass}`;
+                }
+                idx++;
+            }
+            
+            renderAllGrids();
+        }
+
+        // Grid Rendering Generator Pipeline
+        function renderAllGrids() {
+            renderCollabGrid();
+            renderMentorGrid();
+            lucide.createIcons();
+        }
+
+        function renderCollabGrid() {
+            const grid = document.getElementById('collab-grid');
+            grid.innerHTML = '';
+
+            const filteredData = database.collab.filter(item => {
+                const matchesSearch = item.title.toLowerCase().includes(searchFilter) || 
+                                      item.description.toLowerCase().includes(searchFilter) ||
+                                      item.meta.some(m => m.toLowerCase().includes(searchFilter));
+                const matchesCategory = currentCategoryFilter.collab === 'all' || item.category === currentCategoryFilter.collab;
+                return matchesSearch && matchesCategory;
+            });
+
+            if(filteredData.length === 0) {
+                grid.innerHTML = createEmptyStateHTML();
+                return;
+            }
+
+            filteredData.forEach(item => {
+                grid.appendChild(createPostCardHTML(item, 'collab', 'blue'));
+            });
+        }
+
+        function renderMentorGrid() {
+            const grid = document.getElementById('mentor-grid');
+            grid.innerHTML = '';
+
+            const filteredData = database.mentor.filter(item => {
+                const matchesSearch = item.title.toLowerCase().includes(searchFilter) || 
+                                      item.description.toLowerCase().includes(searchFilter) ||
+                                      item.meta.some(m => m.toLowerCase().includes(searchFilter));
+                const matchesCategory = currentCategoryFilter.mentor === 'all' || item.category === currentCategoryFilter.mentor;
+                return matchesSearch && matchesCategory;
+            });
+
+            if(filteredData.length === 0) {
+                grid.innerHTML = createEmptyStateHTML();
+                return;
+            }
+
+            filteredData.forEach(item => {
+                grid.appendChild(createPostCardHTML(item, 'mentor', 'emerald'));
+            });
+        }
+
+        // Component UI Factory Creators
+        function createPostCardHTML(data, context, activeTheme) {
+            const card = document.createElement('div');
+            card.className = "bg-white border border-slate-200 rounded-2xl p-6 flex flex-col justify-between card-hover";
+            
+            const tagsHTML = data.meta.map(tag => `<span class="bg-slate-100 text-slate-600 text-[11px] font-medium px-2 py-0.5 rounded-md">${tag}</span>`).join('');
+            const colorToken = activeTheme === 'blue' ? 'blue-600' : 'emerald-600';
+            const bgToken = activeTheme === 'blue' ? 'bg-blue-50 text-blue-700' : 'bg-emerald-50 text-emerald-700';
+
+            card.innerHTML = `
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between">
+                        <span class="${bgToken} text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full border border-current/10">${data.category}</span>
+                        <div class="flex items-center space-x-1 text-slate-400">
+                            <i data-lucide="users" class="w-3.5 h-3.5"></i>
+                            <span class="text-xs font-medium">Active</span>
+                        </div>
+                    </div>
+                    
+                    <div class="space-y-1.5">
+                        <h3 class="font-bold text-slate-900 tracking-tight text-base hover:text-${colorToken} transition-colors cursor-pointer">${data.title}</h3>
+                        <p class="text-slate-500 text-sm leading-relaxed line-clamp-3">${data.description}</p>
+                    </div>
+
+                    <div class="flex flex-wrap gap-1.5 pt-1">
+                        ${tagsHTML}
+                    </div>
+                </div>
+
+                <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between">
+                    <div class="flex items-center space-x-2.5">
+                        <img src="${data.author.avatar}" alt="Avatar" class="w-8 h-8 rounded-full object-cover">
+                        <div>
+                            <p class="text-xs font-semibold text-slate-800 leading-none">${data.author.name}</p>
+                            <p class="text-[10px] text-slate-400 mt-0.5">${data.author.role}</p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center space-x-1">
+                        <button onclick="likeCard('${context}', '${data.id}', event)" class="inline-flex items-center space-x-1 p-1.5 rounded-lg hover:bg-slate-50 transition-colors group cursor-pointer">
+                            <i data-lucide="heart" class="w-4 h-4 transition-transform group-active:scale-125 ${data.liked ? 'fill-rose-500 text-rose-500' : 'text-slate-400 group-hover:text-rose-500'}"></i>
+                            <span class="text-xs font-semibold ${data.liked ? 'text-rose-600' : 'text-slate-500'}">${data.likes}</span>
+                        </button>
+                    </div>
+                </div>
+            `;
+            return card;
+        }
+
+        function createEmptyStateHTML() {
+            return `
+                <div class="col-span-full py-12 px-4 border-2 border-dashed border-slate-200 rounded-2xl flex flex-col items-center justify-center text-center max-w-sm mx-auto mt-6">
+                    <div class="bg-slate-100 text-slate-400 p-3 rounded-full mb-3">
+                        <i data-lucide="folder-open" class="w-6 h-6"></i>
+                    </div>
+                    <h4 class="font-bold text-slate-800 text-sm">No layout cards found</h4>
+                    <p class="text-slate-400 text-xs mt-1">Try resetting your search parameter queries or filter dynamic categories.</p>
+                </div>
+            `;
+        }
+
+        // Live Mutation Event Handlers
+        function likeCard(context, id, event) {
+            event.stopPropagation(); // Avoid prospective navigation conflicts
+            const cardInstance = database[context].find(item => item.id === id);
+            if(cardInstance) {
+                if(cardInstance.liked) {
+                    cardInstance.likes--;
+                    cardInstance.liked = false;
+                } else {
+                    cardInstance.likes++;
+                    cardInstance.liked = true;
+                }
+                renderAllGrids();
+            }
+        }
+
+        // Operational Modals Interface Handlers
+        function openModal(context) {
+            const modal = document.getElementById('creation-modal');
+            document.getElementById('form-context').value = context;
+
+            const modalTitle = document.getElementById('modal-title');
+            const labelTitle = document.getElementById('label-title');
+            const labelCategory = document.getElementById('label-category');
+            const selectCategory = document.getElementById('input-category');
+            const submitBtn = document.getElementById('modal-submit-btn');
+
+            selectCategory.innerHTML = '';
+
+            if (context === 'collab') {
+                modalTitle.innerText = "Pitch Collaboration Project Idea";
+                labelTitle.innerText = "Project / Initiative Name";
+                labelCategory.innerText = "Primary Collaboration Ecosystem Area";
+                submitBtn.className = "px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-sm font-medium transition-colors cursor-pointer shadow-sm";
+                
+                ['Design', 'Development', 'Marketing'].forEach(opt => {
+                    selectCategory.options.add(new Option(opt, opt));
+                });
+            } else {
+                modalTitle.innerText = "Offer Professional Guidance Session";
+                labelTitle.innerText = "Mentorship Specialization Subject";
+                labelCategory.innerText = "Target Engineering Framework Branch";
+                submitBtn.className = "px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-medium transition-colors cursor-pointer shadow-sm";
+                
+                ['Engineering', 'Product', 'Data Science'].forEach(opt => {
+                    selectCategory.options.add(new Option(opt, opt));
+                });
+            }
+
+            modal.classList.remove('hidden');
+            setTimeout(() => { modal.classList.remove('opacity-0'); }, 10);
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('creation-modal');
+            modal.classList.add('opacity-0');
+            setTimeout(() => { 
+                modal.classList.add('hidden'); 
+                document.getElementById('modal-form').reset();
+            }, 200);
+        }
+
+        function handleFormSubmit(event) {
+            event.preventDefault();
+            const context = document.getElementById('form-context').value;
+
+            const title = document.getElementById('input-title').value;
+            const category = document.getElementById('input-category').value;
+            const description = document.getElementById('input-desc').value;
+            const metaRaw = document.getElementById('input-meta').value;
+            
+            // Clean dynamic tags parsing transformation process loop array
+            const metaArray = metaRaw.split(',').map(tag => tag.trim()).filter(tag => tag.length > 0);
+
+            const newPost = {
+                id: context.substring(0,1) + (database[context].length + 1) + Date.now().toString().slice(-3),
+                title: title,
+                category: category,
+                description: description,
+                meta: metaArray.length > 0 ? metaArray : ['General Architecture'],
+                likes: 0,
+                liked: false,
+                author: {
+                    name: 'Alex Morgan',
+                    role: 'Product Designer (You)',
+                    avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=100&q=80'
+                }
+            };
+
+            database[context].unshift(newPost); // Push to top layout stack context order
+            closeModal();
+            renderAllGrids();
+        }
+    </script>
+</body>
+</html>
