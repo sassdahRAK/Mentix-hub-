@@ -11,6 +11,9 @@ import { getOutgoingCollab, getIncomingCollab, respondCollab } from '../../api/c
 import { useToast } from '../../context/ToastContext';
 import { UPLOADS_BASE } from '../../utils/constants';
 import { timeAgo } from '../../utils/formatDate';
+import { MOCK_INBOX_OUTGOING, MOCK_INBOX_INCOMING } from '../../utils/mockData';
+
+const IS_MOCK = import.meta.env.VITE_DEV_MOCK === 'true';
 
 /* ── Helpers ── */
 function statusVariant(s) {
@@ -143,6 +146,22 @@ export default function InboxPage() {
 
   useEffect(() => {
     setLoading(true);
+
+    if (IS_MOCK) {
+      setTimeout(() => {
+        const outM = MOCK_INBOX_OUTGOING.filter((r) => r._type === 'mentorship');
+        const outC = MOCK_INBOX_OUTGOING.filter((r) => r._type === 'collab');
+        const inM  = MOCK_INBOX_INCOMING.filter((r) => r._type === 'mentorship');
+        const inC  = MOCK_INBOX_INCOMING.filter((r) => r._type === 'collab');
+        setOutMentorship(outM);
+        setOutCollab(outC);
+        setInMentorship(inM);
+        setInCollab(inC);
+        setLoading(false);
+      }, 400);
+      return;
+    }
+
     Promise.allSettled([
       getOutgoingMentorship({ limit: 20 }),
       getOutgoingCollab({ limit: 20 }),

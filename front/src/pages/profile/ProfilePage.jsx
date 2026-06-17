@@ -11,6 +11,9 @@ import { getProfile, getUserProjects, getFavorites, uploadAvatar, updateProfile 
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { UPLOADS_BASE } from '../../utils/constants';
+import { MOCK_PROJECTS } from '../../utils/mockData';
+
+const IS_MOCK = import.meta.env.VITE_DEV_MOCK === 'true';
 
 export default function ProfilePage() {
   const { id } = useParams();
@@ -36,6 +39,24 @@ export default function ProfilePage() {
   useEffect(() => {
     if (!profileId) return;
     setLoading(true);
+
+    if (IS_MOCK) {
+      const mockProfile = {
+        id: profileId,
+        username: 'dev_user',
+        full_name: 'Jordan Lee',
+        email: 'dev@mentixhub.com',
+        role: 'student',
+        year_level: '2nd Year Computer Engineering',
+        bio: 'Passionate about AI and robotics. Building things that matter.',
+        avatar_url: null,
+      };
+      setProfile(mockProfile);
+      setEditForm({ full_name: mockProfile.full_name, bio: mockProfile.bio });
+      setLoading(false);
+      return;
+    }
+
     getProfile(profileId)
       .then((res) => {
         const p = res.data?.data ?? null;
@@ -49,6 +70,18 @@ export default function ProfilePage() {
   useEffect(() => {
     if (!profileId) return;
     setProjLoading(true);
+
+    if (IS_MOCK) {
+      const myProjects = MOCK_PROJECTS.filter((p) => p.author_id === 1);
+      const savedProjects = MOCK_PROJECTS.filter((p) => p.is_favorited);
+      setTimeout(() => {
+        if (tab === 'uploaded') setProjects(myProjects);
+        else setFavorites(savedProjects);
+        setProjLoading(false);
+      }, 300);
+      return;
+    }
+
     if (tab === 'uploaded') {
       getUserProjects(profileId, { limit: 12 })
         .then((res) => setProjects(res.data?.data ?? []))

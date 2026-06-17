@@ -10,6 +10,9 @@ import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { formatDate, formatNumber, timeAgo } from '../../utils/formatDate';
 import { UPLOADS_BASE } from '../../utils/constants';
+import { MOCK_PROJECTS, MOCK_COMMENTS } from '../../utils/mockData';
+
+const IS_MOCK = import.meta.env.VITE_DEV_MOCK === 'true';
 
 export default function ProjectDetailPage() {
   const { id } = useParams();
@@ -29,6 +32,18 @@ export default function ProjectDetailPage() {
   useEffect(() => {
     if (!id) return;
     setLoading(true);
+
+    if (IS_MOCK) {
+      const p = MOCK_PROJECTS.find((x) => String(x.id) === String(id)) ?? MOCK_PROJECTS[0];
+      setProject(p ?? null);
+      setHearted(p?.is_hearted ?? false);
+      setHeartCount(p?.heart_count ?? 0);
+      setBookmarked(p?.is_favorited ?? false);
+      setComments(MOCK_COMMENTS);
+      setLoading(false);
+      return;
+    }
+
     getProjectById(id)
       .then((res) => {
         const p = res.data?.data;

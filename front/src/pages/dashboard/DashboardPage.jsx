@@ -7,6 +7,9 @@ import EmptyState from '../../components/ui/EmptyState';
 import Button from '../../components/ui/Button';
 import { getProjects } from '../../api/projects';
 import { CATEGORIES, YEAR_LEVELS } from '../../utils/constants';
+import { MOCK_PROJECTS } from '../../utils/mockData';
+
+const IS_MOCK = import.meta.env.VITE_DEV_MOCK === 'true';
 
 export default function DashboardPage() {
   const [projects, setProjects]     = useState([]);
@@ -24,6 +27,35 @@ export default function DashboardPage() {
   const fetchProjects = useCallback(async (reset = false) => {
     setLoading(true);
     try {
+      if (IS_MOCK) {
+        // ── Mock mode: filter MOCK_PROJECTS locally ──
+        await new Promise((r) => setTimeout(r, 400)); // simulate network delay
+        let data = [...MOCK_PROJECTS];
+
+        if (filters.category) {
+          data = data.filter((p) => p.tags?.includes(filters.category));
+        }
+        if (filters.year_level) {
+          data = data.filter((p) => p.year_level?.includes(filters.year_level.replace(' Year', '').replace('Masters', 'Masters')));
+        }
+        if (filters.search) {
+          const q = filters.search.toLowerCase();
+          data = data.filter((p) =>
+            p.title.toLowerCase().includes(q) || p.description.toLowerCase().includes(q)
+          );
+        }
+        if (sort === 'popular') {
+          data = data.sort((a, b) => b.heart_count - a.heart_count);
+        } else {
+          data = data.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+        }
+        setProjects(data);
+        setTotalPages(1);
+        if (reset) setPage(1);
+        return;
+      }
+
+      // ── Real API ──
       const params = {
         page: reset ? 1 : page,
         limit: 9,

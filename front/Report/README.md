@@ -468,3 +468,87 @@ client.js
 AuthContext.jsx
 Then the first pages
 Just say "start" and I'll begin building everything.
+
+
+
+Good question. Let me give you a clear priority order based on your deadline and what matters most.
+
+Priority Order for MENTIX-Hub Frontend
+🔴 Priority 1 — Must work first (Core foundation)
+These block everything else if missing.
+
+#	Task	Why
+1	global.css + Tailwind setup	All pages need styles
+2	Navbar + Footer	Every page uses these
+3	Badge, EmptyState components	Used in every page
+4	App.jsx + main.jsx wiring	App won't start without this
+5	Login page	Entry point — can't access anything
+6	Register page	New users need this
+7	Forgot/Reset password	Auth flow complete
+🟠 Priority 2 — Core features (Demo-able)
+These are what your professor will see first.
+
+#	Task	Why
+8	Dashboard (Student Showcase)	Main landing page
+9	ProjectCard component	Dashboard needs this
+10	Upload Project page	Core feature
+11	Project Detail page	View a project
+12	Profile page	Both tabs
+🟡 Priority 3 — Request flows (Key features)
+#	Task	Why
+13	Request Mentorship form	Key feature
+14	Mentorship Detail view	View sent request
+15	Respond to Mentorship (mentor)	Mentor side
+16	Mentorship Guidance view	Read response
+17	Request Collaboration form	Key feature
+18	Collab Detail view	View sent request
+19	Accept Collaboration page	Accept flow
+20	Collab Reply Detail page	Read response
+🟢 Priority 4 — Inbox + Success
+#	Task	Why
+21	Inbox page (My Request + My Reply tabs)	Manage all requests
+22	Success page	After sending requests
+🔵 Priority 5 — Admin panel (Last)
+#	Task	Why
+23	Admin Dashboard	Super Admin only
+24	User Management	
+25	Reports, Backups	
+What we've built so far ✅
+✅ api/client.js
+✅ api/auth.js
+✅ api/projects.js
+✅ api/mentorship.js
+✅ api/collaboration.js
+✅ api/users.js
+✅ context/AuthContext.jsx
+✅ context/ToastContext.jsx
+✅ routes/AppRouter.jsx
+✅ routes/PrivateRoute.jsx
+✅ components/ui/Spinner.jsx
+✅ components/ui/Button.jsx
+✅ components/ui/Input.jsx
+✅ components/ui/Textarea.jsx
+What's next right now
+⏳ Install Tailwind CSS
+⏳ global.css
+⏳ Badge, EmptyState components
+⏳ Navbar + Footer
+⏳ App.jsx + main.jsx
+⏳ Login page → Register → Forgot → Reset
+Say "continue" and I'll go straight into Tailwind setup + remaining components + all pages in order.
+
+Est. Credits Used: 2.27
+Elapsed time: 40s
+
+
+Revert
+
+
+
+
+
+
+
+
+Auto
+Autopilot
