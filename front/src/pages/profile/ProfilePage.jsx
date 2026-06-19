@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams, Link, useNavigate } from 'react-router-dom';
 import PageLayout from '../../components/layout/PageLayout';
 import Avatar from '../../components/ui/Avatar';
 import Button from '../../components/ui/Button';
@@ -12,12 +12,14 @@ import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { UPLOADS_BASE } from '../../utils/constants';
 import { MOCK_PROJECTS } from '../../utils/mockData';
+import { Pencil, LogOut } from 'lucide-react';
 
 const IS_MOCK = import.meta.env.VITE_DEV_MOCK === 'true';
 
 export default function ProfilePage() {
   const { id } = useParams();
-  const { user: me, updateUser } = useAuth();
+  const navigate = useNavigate();
+  const { user: me, updateUser, logout } = useAuth();
   const toast = useToast();
   const avatarRef = useRef();
 
@@ -121,6 +123,11 @@ export default function ProfilePage() {
     finally { setSaving(false); }
   };
 
+  const handleLogout = async () => {
+    await logout();
+    navigate('/login');
+  };
+
   if (loading) return (
     <PageLayout>
       <div className="flex justify-center py-24"><Spinner size={40} /></div>
@@ -150,9 +157,9 @@ export default function ProfilePage() {
             <>
               <button
                 onClick={() => avatarRef.current?.click()}
-                className="absolute bottom-0 right-0 bg-purple-600 text-white rounded-full w-7 h-7 flex items-center justify-center text-xs hover:bg-purple-700 shadow"
+                className="absolute bottom-0 right-0 bg-purple-600 text-white rounded-full w-7 h-7 flex items-center justify-center hover:bg-purple-700 shadow"
               >
-                ✏️
+                <Pencil size={12} />
               </button>
               <input ref={avatarRef} type="file" accept="image/*" className="hidden" onChange={handleAvatarChange} />
             </>
@@ -192,13 +199,24 @@ export default function ProfilePage() {
         </div>
 
         {/* Actions */}
-        <div className="flex gap-3 flex-shrink-0">
+        <div className="flex gap-3 flex-shrink-0 flex-wrap">
           {!isMe ? (
             <Link to={`/collaboration/request`} state={{ targetUser: profile }}>
               <Button>Request collaboration</Button>
             </Link>
           ) : (
-            <Button variant="outline" onClick={() => setEditing(true)}>Edit Profile</Button>
+            <>
+              <Button variant="outline" onClick={() => setEditing(true)}>
+                <Pencil size={14} /> Edit Profile
+              </Button>
+              <Button
+                variant="danger"
+                onClick={handleLogout}
+                className="flex items-center gap-2"
+              >
+                <LogOut size={14} /> Logout
+              </Button>
+            </>
           )}
         </div>
       </div>

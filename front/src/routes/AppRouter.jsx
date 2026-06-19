@@ -12,11 +12,13 @@ import VerifyOtpPage from '../pages/auth/VerifyOtpPage';
 import DashboardPage from '../pages/dashboard/DashboardPage';
 import UploadProjectPage from '../pages/project/UploadProjectPage';
 import ProjectDetailPage from '../pages/project/ProjectDetailPage';
+import ReportProjectPage from '../pages/project/ReportProjectPage';
 
 // Profile
 import ProfilePage from '../pages/profile/ProfilePage';
 
 // Mentorship
+import MentorsPage from '../pages/mentorship/MentorsPage';
 import RequestMentorshipPage from '../pages/mentorship/RequestMentorshipPage';
 import MentorshipDetailPage from '../pages/mentorship/MentorshipDetailPage';
 import RespondMentorshipPage from '../pages/mentorship/RespondMentorshipPage';
@@ -50,9 +52,13 @@ export default function AppRouter() {
         <Route path="/dashboard" element={<PrivateRoute><DashboardPage /></PrivateRoute>} />
         <Route path="/upload" element={<PrivateRoute><UploadProjectPage /></PrivateRoute>} />
         <Route path="/projects/:id" element={<PrivateRoute><ProjectDetailPage /></PrivateRoute>} />
+        <Route path="/projects/:id/report" element={<PrivateRoute><ReportProjectPage /></PrivateRoute>} />
         <Route path="/profile/:id?" element={<PrivateRoute><ProfilePage /></PrivateRoute>} />
 
-        {/* Mentorship */}
+        {/* Mentors directory */}
+        <Route path="/mentors" element={<PrivateRoute><MentorsPage /></PrivateRoute>} />
+
+        {/* Mentorship flow */}
         <Route path="/mentorship/request/:mentorId?" element={<PrivateRoute><RequestMentorshipPage /></PrivateRoute>} />
         <Route path="/mentorship/:id" element={<PrivateRoute><MentorshipDetailPage /></PrivateRoute>} />
         <Route path="/mentorship/:id/respond" element={<PrivateRoute><RespondMentorshipPage /></PrivateRoute>} />

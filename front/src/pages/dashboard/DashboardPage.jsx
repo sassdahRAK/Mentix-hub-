@@ -8,6 +8,7 @@ import Button from '../../components/ui/Button';
 import { getProjects } from '../../api/projects';
 import { CATEGORIES, YEAR_LEVELS } from '../../utils/constants';
 import { MOCK_PROJECTS } from '../../utils/mockData';
+import { SlidersHorizontal } from 'lucide-react';
 
 const IS_MOCK = import.meta.env.VITE_DEV_MOCK === 'true';
 
@@ -97,7 +98,7 @@ export default function DashboardPage() {
           <p className="text-gray-500 mt-1">Discover the next generation of academic innovation</p>
         </div>
         <button className="px-4 py-2 border border-gray-300 rounded-xl text-sm text-gray-600 hover:bg-gray-50 flex items-center gap-2">
-          <span>⚙️</span> Filters
+          <SlidersHorizontal size={14} /> Filters
         </button>
       </div>
 

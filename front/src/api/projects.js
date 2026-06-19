@@ -21,3 +21,4 @@ export const toggleFavorite = (id) => client.post(`/projects/${id}/favorite`);
 export const getComments = (id, params) => client.get(`/projects/${id}/comments`, { params });
 export const postComment = (id, data) => client.post(`/projects/${id}/comments`, data);
 export const replyComment = (commentId, data) => client.post(`/comments/${commentId}/reply`, data);
+export const reportProject = (id, data) => client.post(`/projects/${id}/report`, data);

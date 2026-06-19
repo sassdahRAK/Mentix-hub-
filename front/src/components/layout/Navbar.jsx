@@ -1,17 +1,9 @@
-import { Link, NavLink, useNavigate } from 'react-router-dom';
-import { useState } from 'react';
+import { Link, NavLink } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import Avatar from '../ui/Avatar';
 
 export default function Navbar() {
-  const { user, logout } = useAuth();
-  const navigate = useNavigate();
-  const [dropdownOpen, setDropdownOpen] = useState(false);
-
-  const handleLogout = async () => {
-    await logout();
-    navigate('/login');
-  };
+  const { user } = useAuth();
 
   const navLinkClass = ({ isActive }) =>
     `text-sm font-medium transition-colors ${
@@ -31,7 +23,7 @@ export default function Navbar() {
           <div className="flex items-center gap-8">
             <NavLink to="/dashboard" className={navLinkClass}>Dashboard</NavLink>
             <NavLink to="/upload" className={navLinkClass}>Upload</NavLink>
-            <NavLink to="/inbox" className={navLinkClass}>Mentor Project</NavLink>
+            <NavLink to="/mentors" className={navLinkClass}>Mentor Project</NavLink>
           </div>
         )}
 
@@ -58,41 +50,10 @@ export default function Navbar() {
                 </svg>
               </Link>
 
-              {/* Avatar dropdown */}
-              <div className="relative">
-                <button
-                  onClick={() => setDropdownOpen((p) => !p)}
-                  className="focus:outline-none"
-                >
-                  <Avatar src={user?.avatar_url} name={user?.full_name || user?.username} size={36} />
-                </button>
-
-                {dropdownOpen && (
-                  <div className="absolute right-0 top-10 w-48 bg-white border border-gray-200 rounded-xl shadow-lg py-1 z-50">
-                    <Link
-                      to={`/profile/${user?.id}`}
-                      className="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"
-                      onClick={() => setDropdownOpen(false)}
-                    >
-                      <span>👤</span> My Profile
-                    </Link>
-                    <Link
-                      to="/inbox"
-                      className="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"
-                      onClick={() => setDropdownOpen(false)}
-                    >
-                      <span>📬</span> Inbox
-                    </Link>
-                    <hr className="my-1 border-gray-100" />
-                    <button
-                      onClick={handleLogout}
-                      className="w-full flex items-center gap-2 px-4 py-2 text-sm text-red-500 hover:bg-red-50"
-                    >
-                      <span>🚪</span> Logout
-                    </button>
-                  </div>
-                )}
-              </div>
+              {/* Avatar — click goes directly to profile */}
+              <Link to={`/profile/${user?.id}`} className="focus:outline-none rounded-full ring-2 ring-transparent hover:ring-purple-300 transition-all">
+                <Avatar src={user?.avatar_url} name={user?.full_name || user?.username} size={36} />
+              </Link>
             </>
           )}
 

@@ -7,6 +7,7 @@ import Textarea from '../../components/ui/Textarea';
 import { createProject, uploadProjectImage, uploadProjectFile } from '../../api/projects';
 import { useToast } from '../../context/ToastContext';
 import { CATEGORIES } from '../../utils/constants';
+import { ImagePlus, Package } from 'lucide-react';
 
 export default function UploadProjectPage() {
   const toast = useToast();
@@ -172,7 +173,7 @@ export default function UploadProjectPage() {
                 <img src={coverPreview} alt="cover" className="w-full h-32 object-cover rounded-lg" />
               ) : (
                 <>
-                  <span className="text-4xl text-purple-300">🖼️</span>
+                  <ImagePlus size={40} className="text-purple-300" />
                   <p className="font-medium text-sm text-gray-700">Upload Cover Image</p>
                   <p className="text-xs text-gray-400">PNG, JPG up to 10MB</p>
                 </>
@@ -190,12 +191,12 @@ export default function UploadProjectPage() {
             >
               {projectFile ? (
                 <div className="text-center">
-                  <span className="text-4xl">📦</span>
+                  <Package size={40} className="text-purple-600 mx-auto" />
                   <p className="text-sm font-medium text-gray-700 mt-2 truncate max-w-full">{projectFile.name}</p>
                 </div>
               ) : (
                 <>
-                  <span className="text-4xl text-purple-300">📦</span>
+                  <Package size={40} className="text-purple-300" />
                   <p className="font-medium text-sm text-gray-700">Attach ZIP Bundle</p>
                   <p className="text-xs text-gray-400">Source code, PDFs, Assets</p>
                 </>

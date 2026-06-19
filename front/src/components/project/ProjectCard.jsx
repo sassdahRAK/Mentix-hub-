@@ -4,15 +4,16 @@ import { toggleHeart, toggleFavorite } from '../../api/projects';
 import { formatNumber, timeAgo } from '../../utils/formatDate';
 import { UPLOADS_BASE } from '../../utils/constants';
 import { useAuth } from '../../context/AuthContext';
+import { Heart, MessageCircle, Eye, Bookmark, FolderOpen } from 'lucide-react';
 
 export default function ProjectCard({ project, onHeartToggle }) {
   const { user } = useAuth();
-  const [hearted, setHearted]     = useState(project?.is_hearted ?? false);
+  const [hearted, setHearted]       = useState(project?.is_hearted ?? false);
   const [heartCount, setHeartCount] = useState(project?.heart_count ?? 0);
   const [bookmarked, setBookmarked] = useState(project?.is_favorited ?? false);
 
   const thumbnail = project?.thumbnail
-    ? `${UPLOADS_BASE}/projects/${project.thumbnail}`
+    ? (project.thumbnail.startsWith('http') ? project.thumbnail : `${UPLOADS_BASE}/projects/${project.thumbnail}`)
     : null;
 
   const handleHeart = async (e) => {
@@ -49,8 +50,8 @@ export default function ProjectCard({ project, onHeartToggle }) {
         {thumbnail ? (
           <img src={thumbnail} alt={project.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
         ) : (
-          <div className="w-full h-full flex items-center justify-center text-4xl bg-gradient-to-br from-purple-50 to-indigo-100">
-            📁
+          <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-purple-50 to-indigo-100">
+            <FolderOpen size={40} className="text-purple-300" />
           </div>
         )}
         {/* Category tag */}
@@ -59,12 +60,15 @@ export default function ProjectCard({ project, onHeartToggle }) {
             {project.tags[0]}
           </span>
         )}
-        {/* Bookmark */}
+        {/* Bookmark button */}
         <button
           onClick={handleBookmark}
           className="absolute top-3 right-3 bg-white/90 backdrop-blur-sm p-1.5 rounded-full hover:bg-white transition-colors"
         >
-          {bookmarked ? '🔖' : '🏷️'}
+          <Bookmark
+            size={14}
+            className={bookmarked ? 'fill-purple-600 text-purple-600' : 'text-gray-500'}
+          />
         </button>
       </div>
 
@@ -87,15 +91,27 @@ export default function ProjectCard({ project, onHeartToggle }) {
         {/* Stats */}
         <div className="flex items-center justify-between mt-auto pt-2 border-t border-gray-50">
           <div className="flex items-center gap-3 text-xs text-gray-500">
+            {/* Heart */}
             <button
               onClick={handleHeart}
               className="flex items-center gap-1 hover:text-red-500 transition-colors"
             >
-              <span>{hearted ? '❤️' : '🤍'}</span>
+              <Heart
+                size={13}
+                className={hearted ? 'fill-red-500 text-red-500' : 'text-gray-400'}
+              />
               <span>{formatNumber(heartCount)}</span>
             </button>
-            <span className="flex items-center gap-1">💬 {formatNumber(project.comment_count ?? 0)}</span>
-            <span className="flex items-center gap-1">👁 {formatNumber(project.view_count ?? 0)}</span>
+            {/* Comments */}
+            <span className="flex items-center gap-1">
+              <MessageCircle size={13} className="text-gray-400" />
+              {formatNumber(project.comment_count ?? 0)}
+            </span>
+            {/* Views */}
+            <span className="flex items-center gap-1">
+              <Eye size={13} className="text-gray-400" />
+              {formatNumber(project.view_count ?? 0)}
+            </span>
           </div>
           <span className="text-xs text-gray-400">{timeAgo(project.created_at)}</span>
         </div>

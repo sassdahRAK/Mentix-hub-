@@ -5,12 +5,13 @@ import Avatar from '../../components/ui/Avatar';
 import Button from '../../components/ui/Button';
 import Spinner from '../../components/ui/Spinner';
 import EmptyState from '../../components/ui/EmptyState';
-import { getProjectById, toggleHeart, toggleFavorite, getComments, postComment } from '../../api/projects';
+import { getProjectById, toggleHeart, toggleFavorite, getComments, postComment, reportProject } from '../../api/projects';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { formatDate, formatNumber, timeAgo } from '../../utils/formatDate';
 import { UPLOADS_BASE } from '../../utils/constants';
 import { MOCK_PROJECTS, MOCK_COMMENTS } from '../../utils/mockData';
+import { Package, Heart, Bookmark, GraduationCap, Handshake, Pencil, Flag } from 'lucide-react';
 
 const IS_MOCK = import.meta.env.VITE_DEV_MOCK === 'true';
 
@@ -106,7 +107,9 @@ export default function ProjectDetailPage() {
     </PageLayout>
   );
 
-  const thumbnail = project.thumbnail ? `${UPLOADS_BASE}/projects/${project.thumbnail}` : null;
+  const thumbnail = project.thumbnail
+    ? (project.thumbnail.startsWith('http') ? project.thumbnail : `${UPLOADS_BASE}/projects/${project.thumbnail}`)
+    : null;
   const isOwner = user?.id === project.author_id;
 
   return (
@@ -115,11 +118,20 @@ export default function ProjectDetailPage() {
         {/* ── Main Content ── */}
         <div className="flex-1 flex flex-col gap-6">
           {/* Cover */}
-          {thumbnail && (
-            <div className="rounded-2xl overflow-hidden h-64 bg-gray-100">
+          <div className="rounded-2xl overflow-hidden h-64 bg-gray-100 flex-shrink-0">
+            {thumbnail ? (
               <img src={thumbnail} alt={project.title} className="w-full h-full object-cover" />
-            </div>
-          )}
+            ) : (
+              <div className="w-full h-full bg-gradient-to-br from-purple-600 to-indigo-700 flex flex-col items-center justify-center gap-3 px-8 text-center">
+                {project.tags?.[0] && (
+                  <span className="text-xs font-semibold text-purple-200 bg-white/20 px-3 py-1 rounded-full">
+                    {project.tags[0]}
+                  </span>
+                )}
+                <h2 className="text-2xl font-bold text-white leading-tight">{project.title}</h2>
+              </div>
+            )}
+          </div>
 
           {/* Title + Meta */}
           <div>
@@ -156,28 +168,35 @@ export default function ProjectDetailPage() {
           <div className="flex flex-wrap gap-3">
             {project.file_path && (
               <a href={`${UPLOADS_BASE}/projects/${project.file_name}`} target="_blank" rel="noreferrer">
-                <Button variant="outline">📦 Download ZIP</Button>
+                <Button variant="outline"><><Package size={14} /> Download ZIP</></Button>
               </a>
             )}
             <button onClick={handleHeart} className={`pill ${hearted ? 'active' : ''}`}>
-              {hearted ? '❤️' : '🤍'} {formatNumber(heartCount)}
+              <Heart size={14} className={hearted ? 'fill-red-500 text-red-500' : 'text-gray-500'} /> {formatNumber(heartCount)}
             </button>
             <button onClick={handleBookmark} className={`pill ${bookmarked ? 'active' : ''}`}>
-              {bookmarked ? '🔖 Saved' : '🏷️ Save'}
+              <Bookmark size={14} className={bookmarked ? 'fill-purple-600 text-purple-600' : 'text-gray-500'} /> {bookmarked ? 'Saved' : 'Save'}
             </button>
             {!isOwner && (
               <Link to={`/mentorship/request`} state={{ project }}>
-                <Button>🎓 Request Mentorship</Button>
+                <Button><><GraduationCap size={14} /> Request Mentorship</></Button>
               </Link>
             )}
             {!isOwner && (
               <Link to={`/collaboration/request/${project.id}`}>
-                <Button variant="outline">🤝 Request Collaboration</Button>
+                <Button variant="outline"><><Handshake size={14} /> Request Collaboration</></Button>
               </Link>
             )}
             {isOwner && (
               <Link to={`/upload`} state={{ edit: project }}>
-                <Button variant="outline">✏️ Edit Project</Button>
+                <Button variant="outline"><><Pencil size={14} /> Edit Project</></Button>
+              </Link>
+            )}
+            {!isOwner && (
+              <Link to={`/projects/${project.id}/report`} state={{ project }}>
+                <button className="pill flex items-center gap-1.5 text-red-500 border-red-200 hover:border-red-400 hover:bg-red-50">
+                  <Flag size={13} /> Report Project
+                </button>
               </Link>
             )}
           </div>

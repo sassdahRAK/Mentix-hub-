@@ -4,6 +4,7 @@ import { register } from '../../api/auth';
 import { useToast } from '../../context/ToastContext';
 import Button from '../../components/ui/Button';
 import Input from '../../components/ui/Input';
+import { User, Mail, Lock, ShieldCheck, Eye, EyeOff, Check } from 'lucide-react';
 
 const PASSWORD_RULES = [
   { id: 'length',  label: '8 characters',  test: (p) => p.length >= 8 },
@@ -80,7 +81,7 @@ export default function RegisterPage() {
             value={form.username}
             onChange={handleChange}
             error={errors.username}
-            icon={<span>👤</span>}
+            icon={<User size={16} className="text-gray-400" />}
           />
 
           <Input
@@ -91,7 +92,7 @@ export default function RegisterPage() {
             value={form.email}
             onChange={handleChange}
             error={errors.email}
-            icon={<span>✉️</span>}
+            icon={<Mail size={16} className="text-gray-400" />}
           />
 
           {/* Password */}
@@ -105,14 +106,14 @@ export default function RegisterPage() {
                 value={form.password}
                 onChange={handleChange}
                 error={errors.password}
-                icon={<span>🔒</span>}
+                icon={<Lock size={16} className="text-gray-400" />}
               />
               <button
                 type="button"
                 onClick={() => setShowPass((p) => !p)}
                 className="absolute right-3 top-9 text-gray-400 hover:text-gray-600"
               >
-                {showPass ? '🙈' : '👁️'}
+                {showPass ? <EyeOff size={16} /> : <Eye size={16} />}
               </button>
             </div>
             {/* Password strength */}
@@ -121,8 +122,8 @@ export default function RegisterPage() {
                 const ok = r.test(form.password);
                 return (
                   <div key={r.id} className="flex items-center gap-1.5">
-                    <span className={`w-3.5 h-3.5 rounded-full flex items-center justify-center text-xs ${ok ? 'bg-green-500 text-white' : 'bg-gray-200 text-gray-400'}`}>
-                      {ok ? '✓' : '○'}
+                    <span className={`w-3.5 h-3.5 rounded-full flex items-center justify-center ${ok ? 'bg-green-500 text-white' : 'bg-gray-200 text-gray-400'}`}>
+                      {ok ? <Check size={10} /> : <span className="text-xs leading-none">·</span>}
                     </span>
                     <span className={`text-xs ${ok ? 'text-green-600' : 'text-gray-400'}`}>{r.label}</span>
                   </div>
@@ -139,7 +140,7 @@ export default function RegisterPage() {
             value={form.confirmPassword}
             onChange={handleChange}
             error={errors.confirmPassword}
-            icon={<span>🛡️</span>}
+            icon={<ShieldCheck size={16} className="text-gray-400" />}
           />
 
           {/* Agree */}
